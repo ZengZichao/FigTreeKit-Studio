@@ -14,12 +14,14 @@ authors:
     email: wyz@sjtu.edu.cn
 type: software
 # Describes the most recent published release; every DOI here resolves.
-# `doi` points to the concept DOI (always resolves to the latest archived release).
-# If you cite an exact release, bump version and the version-specific DOI as a pair.
+# `doi` is the version-specific DOI for this release (version and DOI updated as a pair).
 version: "0.1.3"
 date-released: "2026-12-21"
-doi: "10.5281/zenodo.22766959"
+doi: "10.5281/zenodo.25476823"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25476823"
+    description: "Version-specific Zenodo DOI for release 0.1.3"
   - type: doi
     value: "10.5281/zenodo.22766959"
     description: "Zenodo concept DOI (all releases; resolves to the latest archived release)"

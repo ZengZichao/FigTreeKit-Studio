@@ -93,7 +93,8 @@ pip install .
 ```
 
 也可下载源码归档 <https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.3.tar.gz>。
-本前端已在 Zenodo 存档：concept DOI <https://doi.org/10.5281/zenodo.22766959>（始终指向最新归档版本）；
+本前端已在 Zenodo 存档：v0.1.3 版本 DOI <https://doi.org/10.5281/zenodo.25476823>，
+concept DOI <https://doi.org/10.5281/zenodo.22766959>（始终指向最新归档版本）；
 v0.1.2 的版本 DOI 为 <https://doi.org/10.5281/zenodo.22977933>。核心库 `figtreekit` 另行存档。
 
 **运行时依赖**：
@@ -343,10 +344,10 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
 **本前端 FigTreeKit Studio v0.1.3**：
 
 > Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.3) [计算机程序].
-> Zenodo. https://doi.org/10.5281/zenodo.22766959
+> Zenodo. https://doi.org/10.5281/zenodo.25476823
 
-> 注：上述为 concept DOI（始终解析到最新归档版本）；如需精确引用某一版本，请在 Zenodo
-> 归档后使用该版本的版本 DOI（v0.1.2 为 https://doi.org/10.5281/zenodo.22977933）。
+> 注：版本 DOI 精确指向 v0.1.3；concept DOI（https://doi.org/10.5281/zenodo.22766959）始终解析到
+> 最新归档版本，v0.1.2 的版本 DOI 为 https://doi.org/10.5281/zenodo.22977933。
 
 > 注：`figtreekit` 各版本的版本 DOI 请通过 concept DOI
 > <https://doi.org/10.5281/zenodo.22043258>（始终指向全版本）跳转确认；
@@ -357,7 +358,7 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
 - **PyPI（核心库）**：https://pypi.org/project/figtreekit/
 - **源代码（核心库）**：https://github.com/ZengZichao/FigTreeKit
 - **软件 DOI（核心库，concept，跨版本）**：https://doi.org/10.5281/zenodo.22043258
-- **本前端 Zenodo**：concept（跨版本，始终最新）https://doi.org/10.5281/zenodo.22766959 ；v0.1.2 版本 DOI https://doi.org/10.5281/zenodo.22977933
+- **本前端 Zenodo**：v0.1.3 版本 DOI https://doi.org/10.5281/zenodo.25476823 ；concept（跨版本，始终最新）https://doi.org/10.5281/zenodo.22766959 ；v0.1.2 版本 DOI https://doi.org/10.5281/zenodo.22977933
 - **描述性文章预印本**（不作为软件引用）：https://doi.org/10.64898/2026.08.27.747475
 
 **BibTeX**：
@@ -381,7 +382,7 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
   version = {0.1.3},
   publisher = {Zenodo},
   url = {https://github.com/ZengZichao/FigTreeKit-Studio},
-  doi = {10.5281/zenodo.22766959},
-  note = {Concept DOI; to cite the exact release, update version and the version-specific DOI together}
+  doi = {10.5281/zenodo.25476823},
+  note = {Version-specific DOI for 0.1.3; concept DOI covering all versions: 10.5281/zenodo.22766959}
 }
 ```

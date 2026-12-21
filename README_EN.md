@@ -92,8 +92,9 @@ pip install .
 
 The source archive is also downloadable at
 <https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.3.tar.gz>. This front end is
-archived on Zenodo: concept DOI <https://doi.org/10.5281/zenodo.22766959> (always resolves to the latest
-archived version); the v0.1.2 version DOI is <https://doi.org/10.5281/zenodo.22977933>. The core
+archived on Zenodo: v0.1.3 version DOI <https://doi.org/10.5281/zenodo.25476823>,
+concept DOI <https://doi.org/10.5281/zenodo.22766959> (always resolves to the latest archived
+version); the v0.1.2 version DOI is <https://doi.org/10.5281/zenodo.22977933>. The core
 `figtreekit` package is archived separately.
 
 **Runtime dependencies**:
@@ -338,10 +339,11 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
 **This front end, FigTreeKit Studio v0.1.3**:
 
 > Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.3) [Computer software].
-> Zenodo. https://doi.org/10.5281/zenodo.22766959
+> Zenodo. https://doi.org/10.5281/zenodo.25476823
 
-> Note: the DOI above is the concept DOI (always resolves to the latest archived version). To cite an exact
-> release, use its version-specific DOI once archived (v0.1.2: https://doi.org/10.5281/zenodo.22977933).
+> Note: the version DOI above is specific to v0.1.3; the concept DOI
+> (https://doi.org/10.5281/zenodo.22766959) always resolves to the latest archived version, and the
+> v0.1.2 version DOI is https://doi.org/10.5281/zenodo.22977933.
 
 > Note: look up the version-specific Zenodo DOI of a `figtreekit` release via the concept DOI
 > <https://doi.org/10.5281/zenodo.22043258> (always resolves to all versions). When maintainers update
@@ -352,7 +354,7 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
 - **PyPI (core)**: https://pypi.org/project/figtreekit/
 - **Source code (core)**: https://github.com/ZengZichao/FigTreeKit
 - **Software DOI (core, concept, all versions)**: https://doi.org/10.5281/zenodo.22043258
-- **This front end on Zenodo**: concept (all versions, always latest) https://doi.org/10.5281/zenodo.22766959 ; v0.1.2 version DOI https://doi.org/10.5281/zenodo.22977933
+- **This front end on Zenodo**: v0.1.3 version DOI https://doi.org/10.5281/zenodo.25476823 ; concept (all versions, always latest) https://doi.org/10.5281/zenodo.22766959 ; v0.1.2 version DOI https://doi.org/10.5281/zenodo.22977933
 - **Preprint of the article describing it** (not the software citation): https://doi.org/10.64898/2026.08.27.747475
 
 **BibTeX**:
@@ -376,7 +378,7 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
   version = {0.1.3},
   publisher = {Zenodo},
   url = {https://github.com/ZengZichao/FigTreeKit-Studio},
-  doi = {10.5281/zenodo.22766959},
-  note = {Concept DOI; to cite the exact release, update version and the version-specific DOI together}
+  doi = {10.5281/zenodo.25476823},
+  note = {Version-specific DOI for 0.1.3; concept DOI covering all versions: 10.5281/zenodo.22766959}
 }
 ```

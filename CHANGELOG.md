@@ -51,6 +51,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 窗口子系统冻结包（`console=False`）入口把缺失的 `sys.stdout` / `sys.stderr` 重定向到 `os.devnull`，
   避免 `print()` / 核心 CLI 写标准流时崩溃。
 
+> 发布归档：0.1.3 已打 tag（`v0.1.3` → `b3010c2`），Zenodo 自动归档为该版本的
+> 版本 DOI 10.5281/zenodo.25476823（concept DOI 10.5281/zenodo.22766959，跨版本）。
+> `CITATION.cff` 与两个 README 的引用章节已同步为该版本 DOI。
+
+
 ## [0.1.2] - 2026-09-26
 
 ### Fixed
