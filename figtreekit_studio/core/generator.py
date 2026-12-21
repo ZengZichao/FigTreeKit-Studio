@@ -188,8 +188,15 @@ def generate_nex(params: ParamSpec | dict[str, Any], *, timeout: int = 120) -> G
         )
 
     try:
+        # Windows 管道（capture_output）默认用 cp1252 编解码子进程输出，
+        # 而 figtreekit CLI 启动时会写 Unicode LOGO，子进程会直接抛
+        # UnicodeEncodeError；统一强制 UTF-8，并允许两侧用 replacement 兜底。
+        child_env = os.environ.copy()
+        child_env["PYTHONUTF8"] = "1"
+        child_env["PYTHONIOENCODING"] = "utf-8"
         proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=timeout
+            cmd, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=timeout, env=child_env,
         )
     except subprocess.TimeoutExpired:
         return GenResult(

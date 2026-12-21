@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 from figtreekit_studio.core.generator import generate_nex
 from figtreekit_studio.core.renderer import render, locate_jar, check_java
-from figtreekit_studio.core.exporter import export_cli, export_config
+from figtreekit_studio.core.exporter import default_shell, export_cli, export_config
 from figtreekit_studio.core.params import ParamSpec
 
 
@@ -235,13 +235,16 @@ def _handle_generate(params_dict: dict) -> dict:
             }
 
         # 3) 导出 CLI 命令与 JSON 配置
-        command = export_cli(params)
+        #    Windows 上导出 PowerShell 语法（反引号续行），其余平台导出 POSIX shell。
+        command_shell = default_shell()
+        command = export_cli(params, shell=command_shell)
         config_json = export_config(params)
 
         return {
             "ok": True,
             "image": rend.image,
             "command": command,
+            "command_shell": command_shell,
             "config_json": config_json,
             "work_dir": work_dir,
             "error": "",

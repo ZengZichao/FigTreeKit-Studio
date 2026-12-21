@@ -155,6 +155,43 @@ class TestReplayEquivalence:
         assert "--render" in cmd and "java -jar" not in cmd
 
 
+class TestShellSpecificSyntax:
+    """Windows PowerShell / POSIX shell 两种导出语法。"""
+
+    def test_default_shell_follows_platform(self, monkeypatch):
+        import os
+        from figtreekit_studio.core import exporter
+        monkeypatch.setattr(exporter.os, "name", "nt")
+        assert exporter.default_shell() == "powershell"
+        monkeypatch.setattr(exporter.os, "name", "posix")
+        assert exporter.default_shell() == "posix"
+
+    def test_posix_uses_backslash_continuation(self):
+        cmd = export_cli(ParamSpec(layout="polar", bg_color="#FAFAFA"))
+        assert "\\\n" in cmd and "`\n" not in cmd
+        assert "'#FAFAFA'" in cmd
+
+    def test_powershell_uses_backtick_continuation_and_single_quotes(self):
+        cmd = export_cli(
+            ParamSpec(layout="polar", bg_color="#FAFAFA", font_name="Times New Roman"),
+            shell="powershell",
+        )
+        assert "`\n" in cmd and "\\\n" not in cmd
+        assert "'#FAFAFA'" in cmd
+        assert "'Times New Roman'" in cmd
+        # PowerShell 单引号字符串内部用两个单引号转义
+        assert "'A''B'" in export_cli(ParamSpec(tree_text="x", font_name="A'B"),
+                                     shell="powershell")
+
+    def test_powershell_does_not_use_posix_escape(self):
+        cmd = export_cli(ParamSpec(font_name="A'B"), shell="powershell")
+        assert "'\\''" not in cmd
+
+    def test_unknown_shell_is_rejected(self):
+        with pytest.raises(ValueError):
+            export_cli(ParamSpec(), shell="cmd")
+
+
 def _split_args(cmd: str):
     """Split an exported multi-line command into argv tokens."""
     import shlex

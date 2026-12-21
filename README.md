@@ -14,7 +14,7 @@ FigTreeKit Studio 是 [`figtreekit`](https://pypi.org/project/figtreekit/) 的�
 
 [🇬🇧 English](README_EN.md) · 🇨🇳 中文
 
-**v0.1.2 — 当前发布版本**
+**v0.1.3 — 当前发布版本**
 
 - 🖥️ **独立桌面应用**：原生窗口运行（pywebview），不依赖浏览器；桌面窗口不可用时自动回退浏览器模式
 - 🌐 **中英文双语界面**：一键切换（右上角 `EN / 中文`），自动记忆，首次按系统语言选择
@@ -45,7 +45,7 @@ FigTreeKit Studio 是 [`figtreekit`](https://pypi.org/project/figtreekit/) 的�
 
 ## 功能特性
 
-### 当前版本（v0.1.2）
+### 当前版本（v0.1.3）
 - ✅ 桌面应用：原生窗口（pywebview），窗口不可用时自动回退浏览器模式
 - ✅ 中英文双语界面，一键切换并记忆
 - ✅ SVG 矢量 Logo（黑白灰极简风）+ 同源应用图标
@@ -64,31 +64,19 @@ FigTreeKit Studio 是 [`figtreekit`](https://pypi.org/project/figtreekit/) 的�
 - ✅ 导出等效 CLI 命令 + JSON 配置
 - ✅ 控制台入口 `figtreekit-studio`
 
-### 规划中
-
-**P1**
-- Clade 级手动高亮/着色
-- 分类学映射文件上传驱动配色/折叠（界面已标注「规划中」并禁用）
-- 预设主题
-
-**P2**
-- 批量模式
-- 历史/会话
-- 输入校验反馈
-
 ---
 
 ## 平台支持
 
 | 平台 | 状态 | 说明 |
 |------|------|------|
-| macOS（Apple Silicon） | ✅ 正式支持 | CI 构建 `.app` 并在冻结包内运行 `--smoke-test`；提供双击即用的应用包 |
-| macOS（Intel） | ⚠️ 未验证 | 当前打包产物仅 arm64；可尝试源码安装 |
-| Linux | ⚠️ 源码可用，未声明支持 | 静态检查与单元/集成测试在 Ubuntu CI 上运行；原生窗口需额外安装 pywebview 的 GTK 或 Qt 后端，否则自动回退浏览器模式 |
-| Windows | ❌ 未验证 | 无 CI 覆盖与打包配置，未实测 |
+| macOS（Apple Silicon） | ✅ 正式支持 | CI 构建 arm64 `.app` 并在冻结包内运行 `--smoke-test` |
+| macOS（Intel） | ✅ 正式支持 | CI 在 `macos-15-intel` 构建 x86_64 `.app` 并运行 `--smoke-test` |
+| Linux（x86_64） | ✅ 正式支持 | CI 运行严格模式全量测试与冻结包 `--smoke-test`；原生窗口需可选 Qt/GTK 后端，否则自动回退浏览器模式 |
+| Windows（x86_64） | ✅ 正式支持 | CI 运行严格模式全量测试与冻结包 `--smoke-test`；原生窗口依赖系统 WebView2 Runtime |
 
-- 正式验证环境以 macOS 为主；**不对 Windows / Linux 作跨平台支持声明**。
-- 所有平台渲染时均需本机可用的 **Java 8+**（`java` 位于 `PATH`）。
+- 三平台均支持源码安装；macOS 提供 `.app`，Windows / Linux 提供 onedir 冻结包（由 `FigTreeKit Studio.spec` 按平台生成）。
+- 所有平台渲染时均需本机可用的 **Java 8+**（`java` 位于 `PATH`），打包产物不内置 JRE。
 - 各平台依赖差异、桌面窗口后端与已知限制详见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
 ---
@@ -104,9 +92,9 @@ cd FigTreeKit-Studio
 pip install .
 ```
 
-也可下载源码归档 <https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.2.tar.gz>。
-本前端已在 Zenodo 存档：版本 DOI <https://doi.org/10.5281/zenodo.22977933>（v0.1.2），
-concept DOI <https://doi.org/10.5281/zenodo.22766959>（跨版本）。核心库 `figtreekit` 另行存档。
+也可下载源码归档 <https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.3.tar.gz>。
+本前端已在 Zenodo 存档：concept DOI <https://doi.org/10.5281/zenodo.22766959>（始终指向最新归档版本）；
+v0.1.2 的版本 DOI 为 <https://doi.org/10.5281/zenodo.22977933>。核心库 `figtreekit` 另行存档。
 
 **运行时依赖**：
 - Python 3.11+
@@ -130,7 +118,8 @@ figtreekit-studio --port 9000 --browser
 python -m figtreekit_studio          # 等效入口
 ```
 
-macOS 应用包（`FigTreeKit Studio.app`）双击即用，同样为原生窗口，无需浏览器、无需命令行。
+冻结包入口：macOS 双击 `FigTreeKit Studio.app`；Windows 运行 `dist\FigTreeKit Studio\FigTreeKit Studio.exe`；
+Linux 运行 `dist/FigTreeKit Studio/FigTreeKit Studio`，同样为原生窗口（不可用时回退浏览器），无需命令行启动服务。
 
 ### 首次渲染
 
@@ -179,9 +168,16 @@ python -m figtreekit input.tre -o output.nex --force \
 > 因此 **JSON 配置不包含这三项**，仅 CLI 命令可完整复现含配色/折叠的结果。
 > 若需完整复现，请始终以导出的 CLI 命令为准。
 
-> **命令行语法提示**：导出命令按 POSIX shell（bash/zsh）书写，以 `\` 续行，并对
-> `#RRGGBB` 等需要转义的参数使用单引号。在 Windows PowerShell / cmd 中不能原样粘贴，
-> 请改用 `--config` JSON 配置，或按对应 shell 的语法调整。
+> **命令行语法提示**：导出命令自动匹配运行平台——macOS / Linux 导出 POSIX shell 语法
+> （bash/zsh，`\` 续行），Windows 导出 PowerShell 语法（反引号 `` ` `` 续行，单引号内用 `''` 转义）。
+> `cmd.exe` 不在支持范围内，Windows 请使用 PowerShell，或改用导出的 `--config` JSON 配置。
+> 下列为 POSIX 语法示例；Windows 上同一组参数会以 PowerShell 形式导出：
+
+```powershell
+python -m figtreekit input.tre -o output.nex --force `
+  --layout polar --tip-labels-hide --set polarLayout.alignTipLabels=false --background-color '#FAFAFA' --branch-width 2.0 --auto-color phylum --scale-axis-show `
+  --render output.png --render-format PNG --render-width 1600 --render-height 1000
+```
 
 ---
 
@@ -237,8 +233,10 @@ FigTreeKit-Studio/
 │       └── figtree_patched.jar # 随包分发（回退副本）
 ├── tests/                     # 单元 / 静态 / 端到端 / 文档一致性测试
 ├── assets/
-│   └── icon.icns              # 由 logo.svg 生成的 macOS 应用图标
-├── FigTreeKit Studio.spec     # PyInstaller 打包配置（macOS .app）
+│   ├── icon.icns              # macOS 应用图标
+│   ├── icon.ico               # Windows 应用图标（6 种尺寸）
+│   └── icon.png               # 1024×1024 通用图标源图
+├── FigTreeKit Studio.spec     # PyInstaller 跨平台打包配置（.app / onedir）
 ├── setup_py2app.py            # 已废弃的 py2app 备选方案（仅存档，不再维护）
 ├── Makefile
 ├── pyproject.toml
@@ -271,12 +269,11 @@ make test-strict    # 以 CI 的严格模式运行：出现任何被跳过的用
 | 端到端 | 启动 server → POST Newick → 返回合法 PNG base64 |
 | 端到端 | 冻结包内 `--smoke-test` 跑通完整生成链（CI 中执行） |
 
-CI 覆盖 Python 3.11 与 3.12（与 `requires-python = ">=3.11"` 一致）。
-静态检查与单元/集成测试跑在 Ubuntu 上——被测代码没有 macOS 专属分支，且公开仓库的
-Linux runner 免费而 macOS runner 按 10x 倍率计费；只有 PyInstaller 打包与
-冻结包自检留在 macOS 上。
+CI 覆盖：Linux 上 Python 3.11 与 3.12（与 `requires-python = ">=3.11"` 一致）的严格模式全量测试；
+Windows 上 Python 3.12 的严格模式全量测试；以及 macOS（Apple Silicon 与 Intel）、Windows、Linux
+四个平台的 PyInstaller 冻结包 `--smoke-test`。三平台支持矩阵因此全部由 CI 实测支撑。
 
-构建 macOS `.app`：`make smoke`（自动先执行 `make build` 构建，再在冻结包内跑 `--smoke-test`；详见 [CONTRIBUTING.md](CONTRIBUTING.md#构建与打包)）。
+构建当前平台冻结包：`make smoke`（自动先执行 `make build`，再在冻结包内跑 `--smoke-test`；详见 [CONTRIBUTING.md](CONTRIBUTING.md#构建与打包)）。
 `setup_py2app.py` 对应的 py2app 路径已废弃，仅为存档保留。
 
 ---
@@ -291,7 +288,7 @@ Linux runner 免费而 macOS runner 按 10x 倍率计费；只有 PyInstaller �
 | [docs/PLATFORMS.md](docs/PLATFORMS.md) | 三平台支持矩阵、桌面窗口后端差异与已知限制 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录（Keep a Changelog 格式） |
 | [SECURITY.md](SECURITY.md) | 漏洞报告渠道、支持版本与攻击面说明 |
-| [NOTICE](NOTICE) | 授权声明、第三方组件清单与待复核的 AGPL 冲突 |
+| [NOTICE](NOTICE) | 授权声明、第三方组件清单与许可证核查结论 |
 | [CITATION.cff](CITATION.cff) | 机器可读引用元数据 |
 
 ---
@@ -300,15 +297,18 @@ Linux runner 免费而 macOS runner 按 10x 倍率计费；只有 PyInstaller �
 
 本项目以 **GPL-2.0-or-later** 授权。详见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 顶部的授权声明。
 
-### ⚠️ 第三方组件的授权冲突（尚未解决）
+### 第三方组件与许可证核查
 
-仓库中随包分发的 `figtree_patched.jar` 内含 **iText（AGPL-3.0）**。
-AGPL-3.0 与 GPL-2.0 不兼容，这一点**尚未有明确结论**。
-另据 [NOTICE](NOTICE) 记录：该 JAR 内随附的 FigTree 许可证文本为 **Apache-2.0**，
-与 FigTree 上游许可证说法不一致，上游许可证待核实。
+`figtree_patched.jar` 内嵌的 FigTree v1.4.4 源码头部声明为 **GPL-2.0-or-later**
+（上游仓库未单置顶层 `LICENSE`；JAR 内随附的 Apache-2.0 文本属于 Batik / XML Commons 组件，
+并非 FigTree 自身许可证）。iText 采用 **AGPL-3.0**；本项目 GPL-2.0-or-later 允许接收方按
+GPL-3.0 使用，而 GPL-3.0 与 AGPL-3.0 之间有明确兼容路径（AGPL-3.0 §13），因此含 iText 的
+JAR 可按 GPL-2.0-or-later / AGPL-3.0 组合条款分发；在严格合规环境中可将整体视作
+GPL-3.0 / AGPL-3.0 项目。
 
-完整的第三方组件清单、该 JAR 的 SHA-256 指纹、以及冲突的可选处理方向见
-[NOTICE](NOTICE)。在完成复核前，请勿将本项目产物用于对外分发。
+JAR 的 SHA-256、修改的四个 Java 源文件及 `figtreekit --setup-figtree` 重建流程见
+[NOTICE](NOTICE) 与核心仓库 [ZengZichao/FigTreeKit](https://github.com/ZengZichao/FigTreeKit)。
+该核查为工程记录，不构成正式法律意见。
 
 ---
 
@@ -340,10 +340,13 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
 > taxonomy-aware clade auditing, and phylogenetic tree rendering* (Version ⟨版本⟩) [计算机程序].
 > Zenodo. https://doi.org/10.5281/zenodo.⟨版本 DOI⟩
 
-**本前端 FigTreeKit Studio v0.1.2**：
+**本前端 FigTreeKit Studio v0.1.3**：
 
-> Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.2) [计算机程序].
-> Zenodo. https://doi.org/10.5281/zenodo.22977933
+> Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.3) [计算机程序].
+> Zenodo. https://doi.org/10.5281/zenodo.22766959
+
+> 注：上述为 concept DOI（始终解析到最新归档版本）；如需精确引用某一版本，请在 Zenodo
+> 归档后使用该版本的版本 DOI（v0.1.2 为 https://doi.org/10.5281/zenodo.22977933）。
 
 > 注：`figtreekit` 各版本的版本 DOI 请通过 concept DOI
 > <https://doi.org/10.5281/zenodo.22043258>（始终指向全版本）跳转确认；
@@ -354,7 +357,7 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
 - **PyPI（核心库）**：https://pypi.org/project/figtreekit/
 - **源代码（核心库）**：https://github.com/ZengZichao/FigTreeKit
 - **软件 DOI（核心库，concept，跨版本）**：https://doi.org/10.5281/zenodo.22043258
-- **本前端 Zenodo**：v0.1.2 https://doi.org/10.5281/zenodo.22977933 ；concept（跨版本）https://doi.org/10.5281/zenodo.22766959
+- **本前端 Zenodo**：concept（跨版本，始终最新）https://doi.org/10.5281/zenodo.22766959 ；v0.1.2 版本 DOI https://doi.org/10.5281/zenodo.22977933
 - **描述性文章预印本**（不作为软件引用）：https://doi.org/10.64898/2026.08.27.747475
 
 **BibTeX**：
@@ -375,9 +378,10 @@ FigTreeKit Studio 基于 [`figtreekit`](https://pypi.org/project/figtreekit/) �
   author = {Zeng, Zichao and Wang, Yinzhao},
   title = {FigTreeKit Studio},
   year = {2026},
-  version = {0.1.2},
+  version = {0.1.3},
   publisher = {Zenodo},
   url = {https://github.com/ZengZichao/FigTreeKit-Studio},
-  doi = {10.5281/zenodo.22977933}
+  doi = {10.5281/zenodo.22766959},
+  note = {Concept DOI; to cite the exact release, update version and the version-specific DOI together}
 }
 ```

@@ -130,6 +130,16 @@ class TestDesktopFallback:
 
 
 class TestSmokeTestDispatch:
+    def test_missing_stdio_is_replaced_for_windowed_bundles(self, monkeypatch, harness):
+        """Windows 窗口子系统冻结包中 stdout/stderr 为 None，入口须补成可用流。"""
+        import sys
+        monkeypatch.setattr(sys, "stdout", None)
+        monkeypatch.setattr(sys, "stderr", None)
+        cli._ensure_std_streams()
+        assert sys.stdout is not None and sys.stderr is not None
+        sys.stdout.write("ok\n")
+        sys.stderr.write("ok\n")
+
     @pytest.mark.parametrize("code", [0, 2, 3])
     def test_smoke_test_exits_with_the_returned_code(self, monkeypatch, harness, code):
         monkeypatch.setattr(cli, "_smoke_test", lambda: code)

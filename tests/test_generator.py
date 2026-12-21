@@ -84,3 +84,30 @@ class TestGenerateNex:
         assert os.path.exists(r.nex_path)
         assert r.work_dir.startswith(base)
         assert os.path.exists(os.path.join(r.work_dir, "input.tre"))
+
+    def test_subprocess_forces_utf8_pipe(self, monkeypatch, tmp_path):
+        """Windows 管道模式默认 cp1252；子进程必须被强制为 UTF-8。"""
+        from figtreekit_studio.core import generator
+
+        captured = {}
+
+        class _Completed:
+            returncode = 0
+            stdout = ""
+            stderr = ""
+
+        def _fake_run(cmd, **kwargs):
+            captured.update(kwargs)
+            out = cmd[cmd.index("-o") + 1]
+            with open(out, "w", encoding="utf-8") as f:
+                f.write("#NEXUS\n")
+            return _Completed()
+
+        monkeypatch.setattr(generator.subprocess, "run", _fake_run)
+        r = generator.generate_nex(
+            ParamSpec(tree_text=SIMPLE_TREE, work_dir=str(tmp_path)))
+        assert r.ok, r.error
+        assert captured["encoding"] == "utf-8"
+        assert captured["errors"] == "replace"
+        assert captured["env"]["PYTHONUTF8"] == "1"
+        assert captured["env"]["PYTHONIOENCODING"] == "utf-8"

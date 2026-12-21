@@ -11,7 +11,7 @@
 
 ## 开发环境
 
-- Python 3.11+（CI 覆盖 3.11 与 3.12）
+- Python 3.11+（Linux CI 覆盖 3.11 与 3.12；Windows / macOS CI 使用 3.12）
 - Java 8+（渲染依赖；需 `java` 在 `PATH` 中，CI 使用 Temurin 17）
 - Git
 
@@ -53,7 +53,8 @@ CI 设置 `FIGTREEKIT_STUDIO_STRICT_TESTS=1`：前置条件不满足时判**失�
 - **安全改动必须带回归测试。** 涉及网络监听、命令拼接、文件路径、请求体大小的
   改动，请在 `tests/test_hardening.py` 补充对应断言。
 - **冻结包路径必须保持可用。** `sys.frozen` 分支（进程内执行 figtreekit CLI）与
-  打包配置的改动须有测试覆盖，并在有 macOS 环境时跑一次 `make build && make smoke`。
+  打包配置的改动须有测试覆盖；CI 会在 macOS（Apple Silicon 与 Intel）、Windows、Linux
+  上分别构建冻结包并运行 `--smoke-test`，本地有对应环境时也可跑 `make smoke`。
 - **代码风格**：Python 文件沿用 `from __future__ import annotations`；JS 保持
   vanilla，不引入构建步骤；注释解释「为什么」而非复述代码。
 
@@ -81,7 +82,7 @@ ci: 补 3.11 测试矩阵
 | 测试文件 | 覆盖内容 |
 |---|---|
 | `tests/test_params.py` | 参数 schema 与 `to_cli_args` / `to_config_dict` 映射 |
-| `tests/test_exporter.py` | 导出命令与生成器一致性、回放等价（`TestReplayEquivalence`） |
+| `tests/test_exporter.py` | 导出命令与生成器一致性、POSIX / PowerShell 语法、回放等价（`TestReplayEquivalence`） |
 | `tests/test_generator.py` / `test_generator_frozen.py` | 生成链路、冻结包进程内执行与超时/锁行为 |
 | `tests/test_renderer.py` | JAR 定位、Java 版本检查、渲染错误处理 |
 | `tests/test_cli.py` / `test_desktop.py` | 控制台入口分支、桌面窗口与浏览器回退 |
@@ -130,15 +131,22 @@ ci: 补 3.11 测试矩阵
 
 ## 构建与打包
 
-macOS `.app` 的受支持打包路径是 PyInstaller（配置见 `FigTreeKit Studio.spec`）：
+三平台的受支持打包路径都是 PyInstaller，共用同一份 `FigTreeKit Studio.spec`（按构建平台自动切换配置）：
 
 ```bash
-make build     # pip install "pyinstaller>=6.0" + PyInstaller 构建
+make build     # pip install "pyinstaller>=6.0" + PyInstaller 构建当前平台产物
 make smoke     # 在冻结包内运行 --smoke-test（完整生成链：服务 → 生成 → Java 渲染）
 ```
 
-- 产物：`dist/FigTreeKit Studio.app`（当前为 Apple Silicon arm64；含 icon.icns、static、JAR）。
-- 打包产物自检必须通过：`"./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test`。
+- 产物按平台生成：
+  - macOS：`dist/FigTreeKit Studio.app`（Apple Silicon 为 arm64，Intel 为 x86_64；含 icon.icns、static、JAR）；
+  - Windows：`dist\FigTreeKit Studio\FigTreeKit Studio.exe`（onedir，含 icon.ico）；
+  - Linux：`dist/FigTreeKit Studio/FigTreeKit Studio`（onedir）。
+- 打包产物自检必须通过：
+  - macOS：`"./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test`
+  - Windows（PowerShell）：`Start-Process -FilePath ".\dist\FigTreeKit Studio\FigTreeKit Studio.exe" -ArgumentList '--smoke-test' -Wait -PassThru`
+  - Linux：`"./dist/FigTreeKit Studio/FigTreeKit Studio" --smoke-test`
+- CI 在 macOS（`macos-26` 与 `macos-15-intel`）、Windows、Linux 上都会执行构建与冻结包自检。
 - `setup_py2app.py` 是 2020 年后不再维护的 py2app 路径，**已废弃**，仅作存档保留，请勿使用。
 - 平台覆盖现状与跨平台限制见 [docs/PLATFORMS.md](docs/PLATFORMS.md)。
 
@@ -161,8 +169,10 @@ make smoke     # 在冻结包内运行 --smoke-test（完整生成链：服务 �
 发版步骤：
 
 1. 按上表同步版本号、CHANGELOG 日期与 CITATION 的 `date-released`；
-2. 在 Zenodo 归档新版本后，把 `CITATION.cff` 的 `doi` / `identifiers` 与两个 README 的
-   引用章节更新为新版本 DOI（**版本号与版本 DOI 必须成对更新**，只改其一即产生错误引用）；
+2. `CITATION.cff` 与两个 README 的引用章节必须指向可解析的 DOI：可先用 concept DOI
+   （始终解析到最新归档版本）；若填入版本 DOI，则**版本号与版本 DOI 必须成对更新**，只改其一
+   即产生错误引用；Zenodo 归档新版本并生成版本 DOI 后，把新版本 DOI 补记到 `CITATION.cff`
+   的 `identifiers` 与两个 README 的引用章节；
 3. 本地跑 `make check` 与 `python -m pytest tests/test_version_consistency.py -v`；
 4. 打 tag 并推送：`git tag vX.Y.Z && git push origin vX.Y.Z`，由
    `.github/workflows/release.yml` 校验版本一致性并创建 GitHub Release。
@@ -174,5 +184,7 @@ make smoke     # 在冻结包内运行 --smoke-test（完整生成链：服务 �
 贡献即表示同意你的代码以 **GPL-2.0-or-later** 授权（详见 [LICENSE](LICENSE) 与
 [NOTICE](NOTICE) 顶部的授权声明）。若改动引入或修改了第三方组件，请同步更新
 [NOTICE](NOTICE) 的组件清单；任何涉及 `figtree_patched.jar` 的改动还必须同步核对
-其中的 SHA-256 与体积。注意 [NOTICE](NOTICE) 中记录的 iText（AGPL-3.0）授权冲突
-尚未解决，完成复核前请勿对外分发本项目产物。
+其中的 SHA-256 与体积，并保持与核心库 `figtreekit` 随包 JAR 字节一致。
+
+第三方许可证核查结论（FigTree 为 GPL-2.0-or-later；iText 的 AGPL-3.0 经 GPL-3.0
+兼容路径组合分发；补丁源码与重建流程见核心仓库）记录在 [NOTICE](NOTICE) 第 1–2 节。

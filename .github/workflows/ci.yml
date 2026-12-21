@@ -24,13 +24,18 @@ concurrency:
 # 钉当前 GA 既有可复现性，又没有退役倒计时。
 #
 # 升级方法：查 https://github.com/actions/runner-images#available-images
-# 确认新的 GA 标签后，同步替换 package job 的 runs-on。
+# 确认新的 GA 标签后，同步替换 package job 的 runs-on；macOS Intel 冻结包
+# job 使用 x86_64 镜像标签 macos-15-intel。
 #
-# main 分支保护的 required_status_checks 与本工作流的 job 一一对应
-# --------------------------------------------------------------------
+# main 分支保护的 required_status_checks 与本工作流的核心 job 对应
+# ----------------------------------------------------------------
 # required = [Lint, Test (py3.11), Test (py3.12), Package smoke test]
 #
-# 四个 job 的依赖链是 lint → test → package，因此 `Package smoke test`
+# 这四个是合入门禁；其余跨平台验证 job（Windows/Linux/macOS Intel 的测试与
+# 冻结包 smoke）同样在 PR 上运行并通过，用于证明三平台支持矩阵，但不阻塞
+# 不具备对应 runner 配额时的合入。
+#
+# 四个核心 job 的依赖链是 lint → test → package，因此 `Package smoke test`
 # 通过即意味着 lint 与两条测试腿都通过。四个全列为 required 是刻意的冗余：
 # 一旦将来有人改动 job 之间的 needs 关系，required 不会随之失效。
 #
@@ -55,22 +60,17 @@ permissions:
   contents: read
 
 jobs:
-  # lint 与 test 都跑在 ubuntu-latest，只有 package 留在 macOS。
-  #
-  # 理由一（成本）：公开仓库的 Linux runner 免费，macOS runner 按 10x 倍率计费。
-  #   此前三个 job 全在 macOS，等于把本可免费跑的静态检查与单元测试也按 10x 付费。
-  # 理由二（可调度）：macOS runner 池容量远小于 Linux，2026-10-01 实测本仓库的
-  #   macOS job 排队 3 分钟仍拿不到 runner，而 ubuntu 侧正常调度。把测试移出
-  #   macOS 同时解决了「门禁跑不起来」和「配额被 3 倍放大」两个问题。
-  # 理由三（测试本身可移植）：被测代码没有任何 macOS 专属分支 ——
-  #   `grep -rE "darwin|platform\.system|sys\.platform|/Users/" figtreekit_studio/ tests/`
-  #   无命中；pywebview 是纯 Python wheel（py3-none-any），figtreekit 的依赖
-  #   （biopython / pillow / numpy）均有 Linux wheel；渲染所需的 Java 由
-  #   setup-java 的 temurin 提供，与 FigTree JAR 本身跨平台。
-  #
-  # 唯一真正依赖 macOS 的是 PyInstaller 打出的 .app 及其自检，那部分由
-  # `package` job 在 macOS 上承担——它对 macOS 环境的验证强度高于把单元测试
-  # 在 macOS 上再跑一遍（冻结包内跑完整生成链）。
+  # 核心门禁的三个 job（lint / test / package）保持在最小规模：
+  #   * lint 与 test 跑 ubuntu-latest（Linux runner 免费且调度稳定）；
+  #   * package 跑 macos-26（构建 arm64 .app 并跑冻结包 --smoke-test）。
+  # 三平台支持矩阵由额外的跨平台 job 验证：
+  #   * test-windows / package-windows：windows-latest（严格模式全量测试 + onedir 冻结包自检）
+  #   * package-linux：ubuntu-latest（onedir 冻结包自检）
+  #   * package-macos-intel：macos-15-intel（x86_64 .app 自检）
+  # 这些附加 job 在 PR 上同样必须通过（作为支持声明的证据），但不在
+  # required_status_checks 中，避免 macOS / Windows runner 排队时卡死合入。
+  # 测试本身可移植：核心依赖均有三平台 wheel，渲染所需的 Java 由 setup-java
+  # 的 Temurin 提供，与 FigTree JAR 本身跨平台。
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -142,7 +142,7 @@ jobs:
             python -m pytest tests/ -v
           fi
 
-  # 唯一真正需要 macOS 的 job：PyInstaller 打 .app 并在冻结包内跑完整生成链。
+  # macOS 的 .app 打包 job：PyInstaller 打 .app 并在冻结包内跑完整生成链。
   # 它对 macOS 运行环境的验证强度高于把单元测试在 macOS 上再跑一遍。
   package:
     name: Package smoke test
@@ -177,5 +177,134 @@ jobs:
         # 冻结包内跑完整生成链（起服务 -> /api/health -> /api/generate ->
         # 校验合法图像与导出记录）。此步过去只是 README 里的人工命令。
         # 路径必须加引号：.app 名称含空格，不加会被 shell 拆成两个参数。
+        run: |
+          "./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test
+
+  test-windows:
+    name: Test (Windows, py3.12)
+    needs: lint
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      FIGTREEKIT_STUDIO_STRICT_TESTS: '1'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest tests/ -v
+
+  package-linux:
+    name: Package smoke test (Linux)
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: pip install -e . "pyinstaller>=6.0"
+
+      - name: Build the Linux bundle
+        run: python -m PyInstaller --noconfirm --distpath dist "FigTreeKit Studio.spec"
+
+      - name: Packaged-application self-check
+        run: |
+          "./dist/FigTreeKit Studio/FigTreeKit Studio" --smoke-test
+
+  package-windows:
+    name: Package smoke test (Windows)
+    needs: test-windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: pip install -e . "pyinstaller>=6.0"
+
+      - name: Build the Windows bundle
+        run: python -m PyInstaller --noconfirm --distpath dist "FigTreeKit Studio.spec"
+
+      - name: Packaged-application self-check
+        # 窗口子系统 exe 在 PowerShell 中用 & 调用不会等待退出，这里用
+        # Start-Process -Wait 并检查退出码（--smoke-test 成功返回 0）。
+        shell: pwsh
+        run: |
+          $exe = ".\\dist\\FigTreeKit Studio\\FigTreeKit Studio.exe"
+          if (-not (Test-Path $exe)) { Write-Error "missing $exe"; exit 1 }
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke-test' -Wait -PassThru
+          Write-Host "smoke exit code: $($p.ExitCode)"
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+
+  package-macos-intel:
+    name: Package smoke test (macOS Intel)
+    needs: test
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Java
+        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies
+        run: pip install -e . "pyinstaller>=6.0"
+
+      - name: Build the macOS Intel application bundle
+        run: python -m PyInstaller --noconfirm --distpath dist "FigTreeKit Studio.spec"
+
+      - name: Packaged-application self-check
         run: |
           "./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test

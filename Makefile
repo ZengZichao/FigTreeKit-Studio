@@ -32,12 +32,16 @@ coverage:  ## 跑测试并输出覆盖率（门槛数值见 pyproject.toml [tool
 run:  ## 启动应用（原生窗口）
 	$(PYTHON) -m figtreekit_studio
 
-build:  ## 打包 macOS .app
+build:  ## 打包当前平台产物（macOS .app / Windows 与 Linux 文件夹）
 	$(PYTHON) -m pip install "pyinstaller>=6.0"
 	$(PYTHON) -m PyInstaller --noconfirm --distpath dist "FigTreeKit Studio.spec"
 
-smoke: build  ## 打包后跑冻结包自检
-	"./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test
+smoke: build  ## 打包后跑冻结包自检（按当前平台选择产物路径）
+	@case "$$(uname -s)" in \
+		Darwin) "./dist/FigTreeKit Studio.app/Contents/MacOS/FigTreeKit Studio" --smoke-test ;; \
+		MINGW*|MSYS*|CYGWIN*) "./dist/FigTreeKit Studio/FigTreeKit Studio.exe" --smoke-test ;; \
+		*) "./dist/FigTreeKit Studio/FigTreeKit Studio" --smoke-test ;; \
+	esac
 
 clean:  ## 清理构建产物与缓存
 	rm -rf build dist .pytest_cache .ruff_cache .coverage coverage.xml
