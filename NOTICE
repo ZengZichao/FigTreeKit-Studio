@@ -40,26 +40,38 @@ Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 ---
 
-## 1. 需要人工复核的授权冲突（重要）
+## 1. 许可证核查结论
 
-**本仓库随 `figtree_patched.jar` 分发的 iText 采用 AGPL-3.0，而本项目声明为
-GPL-2.0-or-later。这两者不在同一条 GPL 版本线上，AGPL-3.0 与 GPL-2.0
-不兼容。**
+### 1.1 FigTree v1.4.4 — GPL-2.0-or-later
 
-这是本仓库目前最需要法务判断的一条，本文件不代为下结论。可选方向（仅供参考，
-不是建议，也未验证其在 FigTree 实际使用方式下是否成立）：
+- 来源：Andrew Rambaut 的 [FigTree v1.4.4](https://github.com/rambaut/figtree)
+  （Copyright (C) 2006-2014 Andrew Rambaut）。
+- 许可证依据：上游各 Java 源文件头部均载明 GNU General Public License
+  “either version 2 of the License, or (at your option) any later version”，
+  即 **GPL-2.0-or-later**；上游仓库未单独放置顶层 `LICENSE` 文件。
+- 更正：本 JAR 内 `META-INF/LICENSE` 与 `license/LICENSE` 的 **Apache License 2.0**
+  文本对应随 FigTree 分发的 Apache Batik 与 Apache XML Commons 组件，并非 FigTree
+  自身许可证。此前“JAR 内许可证文本与上游说法不一致”系将第三方许可证误读为 FigTree
+  许可证，现已核清。
 
-- 若判定组合分发不成立，则需换用非 AGPL 授权的 iText 构建，或移除该 JAR；
-- 若判定成立，则本项目的对外授权需相应调整，并评估 AGPL 对网络服务条款的适用。
+### 1.2 iText — AGPL-3.0（+ Section 15 附加授权）
 
-**在下述复核完成前，请勿将本仓库的产物用于对外分发。**
+- FigTree v1.4.4 为 PDF 导出内嵌 iText（`com.itextpdf.text.**`，AGPL-3.0）。
+- **兼容性结论**：本项目采用 **GPL-2.0-or-later**，接收方有权选择按 GPL-3.0 或
+  更高版本使用本项目；GPL-3.0 与 AGPL-3.0 之间存在明确兼容路径（AGPL-3.0 §13
+  允许将 AGPL-3.0 作品与 GPL-3.0 作品结合，组合作品按 AGPL-3.0 / GPL-3.0 条款分发）。
+  因此包含 iText 的 `figtree_patched.jar` 随本项目分发时，相关产物同时受本项目
+  GPL-2.0-or-later 与 iText AGPL-3.0 条款约束；在严格合规环境中可将整体视作
+  GPL-3.0 / AGPL-3.0 组合许可项目。
+- 源码可得性：修改后的 FigTree 源码、补丁说明与构建脚本公开在核心仓库
+  [ZengZichao/FigTreeKit](https://github.com/ZengZichao/FigTreeKit) 的 `_figtree_patch/`
+  目录（见第 2 节），满足 GPL/AGPL 对对应源码提供的要求。
 
-复核时应一并确认：`figtree_patched.jar` 是在何种场景下被打包进本项目
-（见第 2 节），以及该场景是否构成 AGPL 所指的"使用网络服务"。
+> 以上为基于上游许可证文本与 SPDX/GNU 兼容性规则整理的工程核查记录，不构成正式法律意见。
 
 ---
 
-## 2. 随 JAR 一起分发的二进制
+## 2. 随 JAR 一起分发的二进制与构建来源
 
 仓库中提交了一份预编译的渲染后端：
 
@@ -70,21 +82,38 @@ GPL-2.0-or-later。这两者不在同一条 GPL 版本线上，AGPL-3.0 与 GPL-
 | SHA-256 | `13ba6b28335ec815dedab37d98da01e7a8e89ad997eea1ac38db62c55c7fd892` |
 | 构建信息（JAR manifest） | `Main-Class: figtree.application.FigTreeApplication`；`Built-By: zengzichao`；`Created-By: 25.0.2 (Homebrew)`；`Ant-Version: Apache Ant 1.10.17` |
 
-**这份 JAR 的打补丁过程没有在本仓库内留下可复现的生成脚本。** 换言之，
-当前无法仅凭本仓库从上游源码重新产出同一份字节。这是与本项目
-"可复现性优先"主张之间的一处已知缺口。
+**构建来源与可复现性**：
+
+- 该 JAR 与核心库 `figtreekit` 包内的权威副本**逐字节一致**（同一 SHA-256），
+  由测试 `tests/test_hardening.py::TestBundledJarIsNotDrifted` 断言两份副本不得漂移。
+- 它由官方 FigTree v1.4.4 源码加上恰好四个修改文件后用 Apache Ant `dist` 目标编译
+  （目标 Java 8），完整补丁源码、原始未修改 JAR（SHA-256
+  `0d488f82297563a2327ced57e85bc40204f70e0d34de38d51db4da1998be0346`）与
+  `BUILD_PROVENANCE.md` 记录均公开在核心仓库
+  [ZengZichao/FigTreeKit](https://github.com/ZengZichao/FigTreeKit) 的 `_figtree_patch/`：
+  - `src/figtree/treeviewer/treelayouts/RadialTreeLayout.java`
+    （径向布局的 clade 折叠三角形绘制）
+  - `src/figtree/treeviewer/painters/ScaleAxisPainter.java`
+    （极坐标布局的径向时间轴 `paintPolarAxis`）
+  - `src/figtree/treeviewer/decorators/DiscreteColourDecorator.java`
+    （`TreeMap` 改为 `LinkedHashMap`，保留离散颜色类别插入顺序）
+  - `src/figtree/treeviewer/decorators/AttributableDecorator.java`
+    （范围填充使用精确注释色而非 `Colour.brighter()`）
+- 自动重建：`figtreekit --setup-figtree` 会下载 FigTree v1.4.4 源码、应用上述四个
+  修改文件与现代 JDK 兼容修补并执行 `ant dist`。Studio 仓库不重复存放补丁源文件，
+  以核心仓库为单一事实来源；例如不同 JDK/Ant 版本下编译产物字节可能因时间戳与
+  编译器版本不同而变化，但源码级差异仅限于以上四份文件。
 
 它在本项目中的角色是**回退副本**：`figtreekit_studio/core/renderer.py` 的
 `locate_jar()` 优先使用 `figtreekit` 核心包内的那份权威 JAR，只有在核心库
-未安装时（例如冻结打包产物的首次启动）才回退到这份。两份副本的 SHA-256 一致性
-由 `tests/test_hardening.py::TestBundledJarIsNotDrifted` 断言。
+未安装时（例如冻结打包产物的首次启动）才回退到这份。
 
 ---
 
 ## 3. JAR 内包含的第三方组件
 
 以下清单来自对 `figtree_patched.jar` 内容的直接检查（包路径与 JAR 内随附的
-许可证文本），**不依赖任何外部资料**：
+许可证文本）：
 
 ### 3.1 iText — AGPL-3.0（+ Section 15 附加授权）
 
@@ -94,7 +123,7 @@ GPL-2.0-or-later。这两者不在同一条 GPL 版本线上，AGPL-3.0 与 GPL-
   `com/itextpdf/text/LICENSE.txt`、`com/itextpdf/text/NOTICE.txt`
 - `LICENSE.txt` 所载条款为 AGPL-3.0，并附有 1T3XT 依 Section 7(a) 加入
   Section 15 的非侵权免责声明。
-- iText 的确切版本号**未能**从 JAR 中确定（未找到版本标记）。
+- iText 的确切版本号未能从 JAR 中确定（未找到版本标记）；兼容性处理见第 1.2 节。
 
 ### 3.2 Apache Batik — Apache License 2.0
 
@@ -114,16 +143,11 @@ GPL-2.0-or-later。这两者不在同一条 GPL 版本线上，AGPL-3.0 与 GPL-
 该 NOTICE 另声明其中部分内容最初来自：IBM Corporation (1999)、
 Sun Microsystems (1999)、W3C (2000)。
 
-### 3.4 FigTree — 上游许可证待核实
+### 3.4 FigTree — GPL-2.0-or-later
 
 - 包路径：`figtree.**`、`jam.**`
-- README 此前称其"衍生自 FigTree v1.4.4（GPL-2.0-or-later）"，
-  但本 JAR 内随附的 `license/LICENSE` 与 `META-INF/LICENSE` 实际均为
-  **Apache License 2.0** 文本。
-- **本次修复未能核实 FigTree 上游项目的许可证**（GitHub API 限流，
-  上游仓库 master 分支下未找到 `LICENSE` 文件），因此不对 FigTree 的
-  许可证下结论。上表两处说法不一致，需以 FigTree 上游项目为准核实后
-  修正本文件与 README。
+- 版权：Copyright (C) 2006-2014 Andrew Rambaut
+- 许可证依据与核查过程见第 1.1 节。
 
 ---
 

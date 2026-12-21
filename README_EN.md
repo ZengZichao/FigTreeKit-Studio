@@ -12,7 +12,7 @@ FigTreeKit Studio is the visual front-end for [`figtreekit`](https://pypi.org/pr
 
 [🇨🇳 中文](README.md) · 🇬🇧 English
 
-**v0.1.2 — current release**
+**v0.1.3 — current release**
 
 - 🖥️ **Standalone desktop app**: runs in a native window (pywebview), no browser required; falls back to browser mode automatically when no desktop window is available
 - 🌐 **Bilingual UI (Chinese / English)**: one-click switch (top-right `EN / 中文`), auto-remembered, defaults to system language on first launch
@@ -42,7 +42,7 @@ FigTreeKit Studio is the visual front-end for [`figtreekit`](https://pypi.org/pr
 
 ## Features
 
-### Current release (v0.1.2)
+### Current release (v0.1.3)
 - ✅ Desktop app: native window (pywebview), with automatic fallback to browser mode when unavailable
 - ✅ Bilingual UI, one-click switch with memory
 - ✅ SVG vector logo (minimalist black/white/grey) + matching app icon
@@ -61,31 +61,19 @@ FigTreeKit Studio is the visual front-end for [`figtreekit`](https://pypi.org/pr
 - ✅ Export equivalent CLI command + JSON config
 - ✅ Console entry `figtreekit-studio`
 
-### Planned
-
-**P1**
-- Clade-level manual highlight/coloring
-- Taxonomy mapping file upload to drive coloring/collapsing (UI marked "planned" and disabled)
-- Preset themes
-
-**P2**
-- Batch mode
-- History/sessions
-- Input validation feedback
-
 ---
 
 ## Platform support
 
 | Platform | Status | Notes |
 |----------|--------|-------|
-| macOS (Apple Silicon) | ✅ Supported | CI builds the `.app` and runs `--smoke-test` inside the frozen bundle; a double-clickable app bundle is provided |
-| macOS (Intel) | ⚠️ Unverified | Current bundle is arm64 only; source install may work |
-| Linux | ⚠️ Source runnable, support not claimed | Static checks and unit/integration tests run on Ubuntu in CI; the native window needs an extra pywebview GTK or Qt backend, otherwise it falls back to browser mode automatically |
-| Windows | ❌ Unverified | No CI coverage and no packaging configuration; untested |
+| macOS (Apple Silicon) | ✅ Supported | CI builds the arm64 `.app` and runs `--smoke-test` inside the frozen bundle |
+| macOS (Intel) | ✅ Supported | CI builds the x86_64 `.app` on `macos-15-intel` and runs `--smoke-test` |
+| Linux (x86_64) | ✅ Supported | CI runs the strict full test suite and the frozen bundle `--smoke-test`; the native window needs an optional Qt/GTK backend, otherwise it falls back to browser mode automatically |
+| Windows (x86_64) | ✅ Supported | CI runs the strict full test suite and the frozen bundle `--smoke-test`; the native window requires the system WebView2 Runtime |
 
-- macOS is the primary verified environment; **no cross-platform support is claimed for Windows or Linux**.
-- Rendering on every platform requires **Java 8+** available as `java` on `PATH`.
+- All three platforms support source installation; macOS provides a `.app`, while Windows and Linux provide onedir bundles generated per platform by `FigTreeKit Studio.spec`.
+- Rendering on every platform requires **Java 8+** available as `java` on `PATH`; bundles do not embed a JRE.
 - Per-platform dependency differences, desktop backends, and known limitations are documented in [docs/PLATFORMS.md](docs/PLATFORMS.md).
 
 ---
@@ -103,10 +91,10 @@ pip install .
 ```
 
 The source archive is also downloadable at
-<https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.2.tar.gz>. This front end is
-archived on Zenodo: version DOI <https://doi.org/10.5281/zenodo.22977933> (v0.1.2), concept DOI
-<https://doi.org/10.5281/zenodo.22766959> (all versions). The core `figtreekit` package is archived
-separately.
+<https://github.com/ZengZichao/FigTreeKit-Studio/archive/refs/tags/v0.1.3.tar.gz>. This front end is
+archived on Zenodo: concept DOI <https://doi.org/10.5281/zenodo.22766959> (always resolves to the latest
+archived version); the v0.1.2 version DOI is <https://doi.org/10.5281/zenodo.22977933>. The core
+`figtreekit` package is archived separately.
 
 **Runtime dependencies**:
 - Python 3.11+
@@ -131,7 +119,10 @@ figtreekit-studio --port 9000 --browser
 python -m figtreekit_studio          # equivalent entry point
 ```
 
-The macOS app bundle (`FigTreeKit Studio.app`) is double-click to launch — also a native window, no browser or command line required.
+Frozen-bundle entry points: double-click `FigTreeKit Studio.app` on macOS; run
+`dist\FigTreeKit Studio\FigTreeKit Studio.exe` on Windows; run
+`dist/FigTreeKit Studio/FigTreeKit Studio` on Linux. All launch a native window (with automatic
+browser fallback), no manual server start required.
 
 ### First render
 
@@ -175,7 +166,13 @@ Corresponding JSON config (directly consumable by `figtreekit --config`):
 
 > **JSON config capability boundary**: automatic coloring (`--auto-color`) and taxonomic collapsing (`--collapse-rank` / `--collapse-style`) are figtreekit clade operations — independent switches in the CLI, with no corresponding simple keys in the config schema. Therefore **the JSON config does not include these three items**; only the CLI command can fully reproduce results that include coloring/collapsing. For full reproducibility, always rely on the exported CLI command.
 
-> **Shell syntax note**: exported commands are written for a POSIX shell (bash/zsh), using `\` line continuations and single quotes around arguments such as `#RRGGBB`. They cannot be pasted verbatim into Windows PowerShell or cmd; use the `--config` JSON instead, or adapt the quoting and line continuations to your shell.
+> **Shell syntax note**: exported commands match the running platform — macOS/Linux export POSIX shell syntax (bash/zsh, `\` continuation), while Windows exports PowerShell syntax (backtick `` ` `` continuation, with single quotes escaped as `''`). `cmd.exe` is not supported; on Windows use PowerShell or the exported `--config` JSON. The block above is the POSIX form; on Windows the same parameters are exported as PowerShell:
+
+```powershell
+python -m figtreekit input.tre -o output.nex --force `
+  --layout polar --tip-labels-hide --set polarLayout.alignTipLabels=false --background-color '#FAFAFA' --branch-width 2.0 --auto-color phylum --scale-axis-show `
+  --render output.png --render-format PNG --render-width 1600 --render-height 1000
+```
 
 ---
 
@@ -229,8 +226,10 @@ FigTreeKit-Studio/
 │       └── figtree_patched.jar # bundled fallback copy
 ├── tests/                     # unit / static / E2E / documentation-consistency tests
 ├── assets/
-│   └── icon.icns              # macOS app icon generated from logo.svg
-├── FigTreeKit Studio.spec     # PyInstaller configuration (macOS .app)
+│   ├── icon.icns              # macOS app icon
+│   ├── icon.ico               # Windows app icon (6 sizes)
+│   └── icon.png               # 1024×1024 master icon
+├── FigTreeKit Studio.spec     # PyInstaller configuration (all platforms: .app / onedir)
 ├── setup_py2app.py            # deprecated py2app alternative (archive only)
 ├── Makefile
 ├── pyproject.toml
@@ -263,13 +262,11 @@ a silent skip means nothing was verified while the build still looks green.
 | E2E | start server → POST Newick → return valid PNG base64 |
 | E2E | frozen bundle `--smoke-test` runs the full generation chain (in CI) |
 
-CI covers Python 3.11 and 3.12 (matching `requires-python = ">=3.11"`).
-Static checks and the unit/integration tests run on Ubuntu — the code under test
-has no macOS-specific branches, and Linux runners are free for public repos
-while macOS runners are billed at 10x. Only the PyInstaller bundle and its
-frozen-bundle self-check run on macOS.
+CI coverage: Python 3.11 and 3.12 (matching `requires-python = ">=3.11"`) on Linux run the strict full test suite;
+Python 3.12 on Windows runs the strict full test suite; and four PyInstaller frozen bundles
+(macOS Apple Silicon, macOS Intel, Windows, Linux) run `--smoke-test`. Every cell of the platform support matrix is therefore backed by CI.
 
-Building the macOS `.app`: `make smoke` (runs `make build` first, then `--smoke-test` inside the frozen bundle; see [CONTRIBUTING.md](CONTRIBUTING.md)).
+Building the current platform's frozen bundle: `make smoke` (runs `make build` first, then `--smoke-test` inside the frozen bundle; see [CONTRIBUTING.md](CONTRIBUTING.md)).
 The py2app path in `setup_py2app.py` is deprecated and kept for archive purposes only.
 
 ---
@@ -284,7 +281,7 @@ The py2app path in `setup_py2app.py` is deprecated and kept for archive purposes
 | [docs/PLATFORMS.md](docs/PLATFORMS.md) | Platform support matrix, desktop window backends, known limitations |
 | [CHANGELOG.md](CHANGELOG.md) | Release history (Keep a Changelog format) |
 | [SECURITY.md](SECURITY.md) | Vulnerability reporting channels, supported versions, attack surface |
-| [NOTICE](NOTICE) | License notices, third-party inventory, unresolved AGPL conflict |
+| [NOTICE](NOTICE) | License notices, third-party inventory, and license review conclusions |
 | [CITATION.cff](CITATION.cff) | Machine-readable citation metadata |
 
 ---
@@ -293,17 +290,19 @@ The py2app path in `setup_py2app.py` is deprecated and kept for archive purposes
 
 This project is licensed under **GPL-2.0-or-later**. See [LICENSE](LICENSE) and the license statement at the top of [NOTICE](NOTICE).
 
-### ⚠️ Unresolved third-party license conflict
+### Third-party components and license review
 
-The bundled `figtree_patched.jar` contains **iText under AGPL-3.0**.
-AGPL-3.0 and GPL-2.0 are not compatible, and **this has not been resolved**.
-As recorded in [NOTICE](NOTICE), the license files shipped inside the JAR for FigTree
-are **Apache-2.0**, which disagrees with the upstream FigTree license statement;
-the upstream license still needs verification.
+The embedded FigTree v1.4.4 sources in `figtree_patched.jar` declare **GPL-2.0-or-later** in their file headers
+(the upstream repository has no top-level `LICENSE`; the Apache-2.0 texts inside the JAR belong to the bundled
+Batik / XML Commons components, not to FigTree itself). iText is licensed under **AGPL-3.0**. Because this project
+is GPL-2.0-or-later, recipients may use it under GPL-3.0, and GPL-3.0 has a defined compatibility path with
+AGPL-3.0 (AGPL-3.0 §13). The JAR containing iText is therefore distributed under the combined
+GPL-2.0-or-later / AGPL-3.0 terms; in strict compliance environments the whole may be treated as a
+GPL-3.0 / AGPL-3.0 project.
 
-See [NOTICE](NOTICE) for the full third-party inventory, the JAR's SHA-256
-fingerprint, and the possible directions for resolving the conflict.
-Do not distribute artifacts from this repository until that review is done.
+The JAR's SHA-256, the four modified Java sources, and the `figtreekit --setup-figtree` rebuild procedure are
+documented in [NOTICE](NOTICE) and the core repository [ZengZichao/FigTreeKit](https://github.com/ZengZichao/FigTreeKit).
+This is an engineering review record, not formal legal advice.
 
 ---
 
@@ -336,10 +335,13 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
 > taxonomy-aware clade auditing, and phylogenetic tree rendering* (Version ⟨version⟩) [Computer software].
 > Zenodo. https://doi.org/10.5281/zenodo.⟨version DOI⟩
 
-**This front end, FigTreeKit Studio v0.1.2**:
+**This front end, FigTreeKit Studio v0.1.3**:
 
-> Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.2) [Computer software].
-> Zenodo. https://doi.org/10.5281/zenodo.22977933
+> Zeng Z., Wang Y. (2026). *FigTreeKit Studio* (Version 0.1.3) [Computer software].
+> Zenodo. https://doi.org/10.5281/zenodo.22766959
+
+> Note: the DOI above is the concept DOI (always resolves to the latest archived version). To cite an exact
+> release, use its version-specific DOI once archived (v0.1.2: https://doi.org/10.5281/zenodo.22977933).
 
 > Note: look up the version-specific Zenodo DOI of a `figtreekit` release via the concept DOI
 > <https://doi.org/10.5281/zenodo.22043258> (always resolves to all versions). When maintainers update
@@ -350,7 +352,7 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
 - **PyPI (core)**: https://pypi.org/project/figtreekit/
 - **Source code (core)**: https://github.com/ZengZichao/FigTreeKit
 - **Software DOI (core, concept, all versions)**: https://doi.org/10.5281/zenodo.22043258
-- **This front end on Zenodo**: v0.1.2 https://doi.org/10.5281/zenodo.22977933 ; concept (all versions) https://doi.org/10.5281/zenodo.22766959
+- **This front end on Zenodo**: concept (all versions, always latest) https://doi.org/10.5281/zenodo.22766959 ; v0.1.2 version DOI https://doi.org/10.5281/zenodo.22977933
 - **Preprint of the article describing it** (not the software citation): https://doi.org/10.64898/2026.08.27.747475
 
 **BibTeX**:
@@ -371,9 +373,10 @@ FigTreeKit Studio is built on top of [`figtreekit`](https://pypi.org/project/fig
   author = {Zeng, Zichao and Wang, Yinzhao},
   title = {FigTreeKit Studio},
   year = {2026},
-  version = {0.1.2},
+  version = {0.1.3},
   publisher = {Zenodo},
   url = {https://github.com/ZengZichao/FigTreeKit-Studio},
-  doi = {10.5281/zenodo.22977933}
+  doi = {10.5281/zenodo.22766959},
+  note = {Concept DOI; to cite the exact release, update version and the version-specific DOI together}
 }
 ```

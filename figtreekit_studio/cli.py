@@ -14,12 +14,26 @@ from __future__ import annotations
 import argparse
 import http.client
 import json
+import os
 import shutil
+import sys
 import tempfile
 import threading
 import time
 import webbrowser
 from pathlib import Path
+
+
+def _ensure_std_streams() -> None:
+    """Windows 窗口子系统（console=False）冻结包中 stdout/stderr 为 None。
+
+    `print()` 与核心 CLI 的 `sys.stdout.write()` 在 None 上会抛 AttributeError；
+    冻结包的 `--smoke-test` 与回退提示都需要标准流。缺失时重定向到 os.devnull。
+    """
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w", encoding="utf-8")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
 def _smoke_test() -> int:
@@ -83,6 +97,7 @@ def _smoke_test() -> int:
 
 
 def main(argv=None):
+    _ensure_std_streams()
     ap = argparse.ArgumentParser(
         prog="figtreekit-studio",
         description="FigTreeKit Studio — 可视化调参 + 实时预览 + 可复现脚本导出",

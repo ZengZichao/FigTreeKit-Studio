@@ -7,7 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-21
+
+### Added
+
+- **三平台正式支持（macOS / Windows / Linux）**：
+  - `core/exporter.py` 的 `export_cli(..., shell=...)` 支持 `"posix"` 与 `"powershell"` 两种语法
+    （反引号续行、单引号内 `''` 转义）；Windows 服务端按平台自动导出 PowerShell 命令，并在响应中
+    返回 `command_shell`，`cmd.exe` 不在支持范围内。
+  - `FigTreeKit Studio.spec` 改为跨平台单份配置：macOS 生成 `.app`（arm64 与 x86_64），
+    Windows 生成 onedir `FigTreeKit Studio.exe`（窗口子系统、`icon.ico`、`winforms` 后端），
+    Linux 生成 onedir 可执行文件；`Makefile` 的 `build` / `smoke` 按平台选择产物路径。
+  - 新增 `assets/icon.ico`（6 种尺寸）与 `assets/icon.png`（1024×1024 源图），与 `assets/icon.icns` 同源。
+  - CI 新增 `Test (Windows, py3.12)`、`Package smoke test (Linux)`、`Package smoke test (Windows)`、
+    `Package smoke test (macOS Intel)` 四个跨平台验证 job；`pyproject.toml` 补充三平台 OS classifier。
+- **许可证核查结论**：重写 `NOTICE` 第 1–2 节并同步 README / CONTRIBUTING / SECURITY：
+  FigTree v1.4.4 源码头部为 GPL-2.0-or-later（JAR 内 Apache-2.0 文本属于 Batik / XML Commons，
+  此前系误读）；iText 的 AGPL-3.0 经 GPL-2.0-or-later → GPL-3.0 → AGPL-3.0 §13 兼容路径
+  组合分发；补充 JAR 与核心库副本一致的 SHA-256、四个修改的 Java 源文件以及
+  `figtreekit --setup-figtree` 重建来源。
+
 ### Changed
+
 
 - **文档体系规范化**：
   - `README.md` / `README_EN.md` 重构为统一章节结构（新增目录、平台支持表、文档索引），
@@ -20,6 +41,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - 新增 `tests/test_docs_consistency.py`：守卫文档相对链接、锚点与中英文 README 结构一致性。
   - 修正各处「版本号硬编码在 7 个文件」的计数为 8 个（含 `setup_py2app.py`）。
   - PR 模板与 Issue 模板与新的贡献指南、平台状态对齐。
+
+### Fixed
+
+- 更正 `NOTICE`、`README.md` / `README_EN.md`、`CONTRIBUTING.md` 与 `SECURITY.md` 中关于
+  FigTree 上游许可证「待核实」及 AGPL-3.0 兼容性「尚未解决 / 请勿分发」的过时表述。
+- Windows 下调用 `figtreekit` 子进程时强制 `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8` 并显式以
+  UTF-8 解码管道输出，修复 cp1252 管道下核心 CLI 输出 Unicode LOGO 触发的 `UnicodeEncodeError`。
+- 窗口子系统冻结包（`console=False`）入口把缺失的 `sys.stdout` / `sys.stderr` 重定向到 `os.devnull`，
+  避免 `print()` / 核心 CLI 写标准流时崩溃。
 
 ## [0.1.2] - 2026-09-26
 
@@ -153,7 +183,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Content-Security-Policy`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`
 - POST 请求体大小上限 20 MB
 
-[Unreleased]: https://github.com/ZengZichao/FigTreeKit-Studio/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/ZengZichao/FigTreeKit-Studio/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.3
 [0.1.2]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.2
 [0.1.1]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.1
 [0.1.0]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.0

@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "figtreekit-studio"
-version = "0.1.2"
+version = "0.1.3"
 description = "Visual front-end + reproducible script generator for figtreekit"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -35,6 +35,9 @@ keywords = ["phylogenetics", "figtree", "visualization", "tree", "figtreekit"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering :: Bio-Informatics",
