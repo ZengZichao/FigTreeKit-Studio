@@ -26,12 +26,15 @@ assignees: ''
 
 ## 环境
 
-<!-- 这几项直接影响问题定位，缺失会显著拖慢排查。 -->
+<!-- 这几项直接影响问题定位，缺失会显著拖慢排查。
+     平台支持现状见 docs/PLATFORMS.md：macOS 为正式支持，Linux / Windows 未声明支持。 -->
 
-- 操作系统与版本：
-- 安装方式：<!--- pip install . / 下载 .app / 源码运行 -->
+- 操作系统与版本：<!-- macOS（Apple Silicon / Intel）/ Linux / Windows -->
+- 安装方式：<!-- pip install . / 源码运行 / 下载 .app -->
+- 启动方式：<!-- 桌面窗口（默认）/ --browser / --no-window -->
 - Python 版本：
 - `figtreekit` 版本：
+- `pywebview` 版本：
 - `java -version` 输出：
 
 ```text

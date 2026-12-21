@@ -14,7 +14,7 @@ py2app 最后一个正式版本发布于 2020 年，不支持本项目要求的 
 若你确实需要重新启用 py2app，请先说明理由，并把它纳入 CI 以免再次腐化。
 
 注意：本文件中的 CFBundleVersion / CFBundleShortVersionString 是版本号的
-又一处硬编码点（共 7 处，见 .github/pull_request_template.md）。
+又一处硬编码点（共 8 处，清单见 CONTRIBUTING.md 的「发版流程」）。
 
 用法:
     python setup_py2app.py py2app          # 构建 .app

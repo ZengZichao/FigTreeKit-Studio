@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **文档体系规范化**：
+  - `README.md` / `README_EN.md` 重构为统一章节结构（新增目录、平台支持表、文档索引），
+    修正过时的「仅在 macOS 上验证（CI 亦运行于 macOS）」表述、过时的导出示例
+    （渲染步骤早已改为 `figtreekit --render`）与 JSON 配置示例字段；
+    清理引用章节中重复的 Zenodo 链接与遗留在正文中的维护者 TODO 注记，补全 BibTeX 语法。
+  - 新增 `CONTRIBUTING.md`（贡献流程、门禁、提交规范、文档维护与发版流程）、
+    `docs/ARCHITECTURE.md`（架构、请求链路、设计不变量、测试布局）、
+    `docs/PLATFORMS.md`（三平台支持矩阵、桌面窗口后端差异、已知限制）。
+  - 新增 `tests/test_docs_consistency.py`：守卫文档相对链接、锚点与中英文 README 结构一致性。
+  - 修正各处「版本号硬编码在 7 个文件」的计数为 8 个（含 `setup_py2app.py`）。
+  - PR 模板与 Issue 模板与新的贡献指南、平台状态对齐。
+
 ## [0.1.2] - 2026-09-26
 
 ### Fixed
@@ -31,31 +47,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `CITATION.cff` 修正版本号、补全作者与单位。
 - README 安装路径改为可用的仓库安装方式（`pip install figtreekit-studio` 在 PyPI
   不存在），补出仓库 URL；平台表述与 CI 实况一致（仅 macOS 验证）。
-
-### Fixed — 冻结包（本次实测构建暴露）
-
-- `ci.yml` 的打包步骤原先传 `--no-banner`，PyInstaller 无此参数，构建即失败；
-  改为 `--noconfirm`（非交互覆盖输出目录）。
-- `--smoke-test` 未传工作目录，而 0.1.1 起 `/api/generate` 必填该项，自检因此
-  必定返回 `请指定工作路径`；改为用临时目录驱动完整生成链，并断言会话目录下
-  确实产出文件，退出前清理。
-- 打包配置原先只在 `hiddenimports` 里写了包名 `figtreekit`：子模块（`_cli`、
-  `_renderer`、`_appearance_post` 等）与 `figtree_patched.jar` 均不会被收集，
-  0.1.2 把渲染下沉到核心后冻结包在首次生成时抛
-  `ModuleNotFoundError: No module named 'figtreekit._cli'`。改用
-  `collect_submodules()` + `collect_data_files()`，并以 `importlib` 解析核心的
-  真实源码目录加入 `pathex`——PyInstaller 按 `sys.path` 查找，无法定位 PEP 660
-  可编辑安装，会静默丢模块并只留下 `Hidden import ... not found` 日志。
-  spec 内加了两条断言，收集失败时构建直接失败而非产出坏包。
+- 冻结包（0.1.2 实测构建暴露）：
+  - `ci.yml` 的打包步骤原先传 `--no-banner`，PyInstaller 无此参数，构建即失败；
+    改为 `--noconfirm`（非交互覆盖输出目录）。
+  - `--smoke-test` 未传工作目录，而 0.1.1 起 `/api/generate` 必填该项，自检因此
+    必定返回 `请指定工作路径`；改为用临时目录驱动完整生成链，并断言会话目录下
+    确实产出文件，退出前清理。
+  - 打包配置原先只在 `hiddenimports` 里写了包名 `figtreekit`：子模块（`_cli`、
+    `_renderer`、`_appearance_post` 等）与 `figtree_patched.jar` 均不会被收集，
+    0.1.2 把渲染下沉到核心后冻结包在首次生成时抛
+    `ModuleNotFoundError: No module named 'figtreekit._cli'`。改用
+    `collect_submodules()` + `collect_data_files()`，并以 `importlib` 解析核心的
+    真实源码目录加入 `pathex`——PyInstaller 按 `sys.path` 查找，无法定位 PEP 660
+    可编辑安装，会静默丢模块并只留下 `Hidden import ... not found` 日志。
+    spec 内加了两条断言，收集失败时构建直接失败而非产出坏包。
 
 实测：`dist/FigTreeKit Studio.app/.../FigTreeKit Studio --smoke-test` 退出码 0，
 输出 `SMOKE TEST PASSED`，会话目录下 3 个产物；包内同时含核心与前端两份
 `figtree_patched.jar`。
 
-### Tests
-- 82 → 100 项；新增回放等价、绑定地址、对比度、JAR 一致性与 Java 版本下限测试。
+### Changed
 
-> 已完成：0.1.2 已打 tag（`v0.1.2` → `c46e107`），Zenodo 随 tag 产出该版本的存档
+- 测试：82 → 100 项；新增回放等价、绑定地址、对比度、JAR 一致性与 Java 版本下限测试。
+
+> 发布归档：0.1.2 已打 tag（`v0.1.2` → `c46e107`），Zenodo 随 tag 产出该版本的存档
 > DOI 10.5281/zenodo.22977933（concept DOI 10.5281/zenodo.22766959，跨版本），
 > `CITATION.cff` 的 version/date-released/doi 已同步提升，外部文档可按版本号引用。
 > 注：0.1.1 亦已在 Zenodo 存档（版本 DOI 10.5281/zenodo.22766960）。
@@ -137,3 +152,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 静态资源服务路径穿越防护
 - `Content-Security-Policy`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`
 - POST 请求体大小上限 20 MB
+
+[Unreleased]: https://github.com/ZengZichao/FigTreeKit-Studio/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.2
+[0.1.1]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.1
+[0.1.0]: https://github.com/ZengZichao/FigTreeKit-Studio/releases/tag/v0.1.0
