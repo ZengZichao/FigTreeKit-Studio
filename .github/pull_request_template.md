@@ -1,5 +1,7 @@
 # 提交 PR 前请确认
 
+完整的贡献流程、代码约束、文档维护与发版规则见 [CONTRIBUTING.md](../CONTRIBUTING.md)。
+
 ## 必须本地跑通
 
 ```bash
@@ -8,11 +10,11 @@ ruff check .                          # 门禁：语法错误与未定义名
 python -m pytest tests/ -v            # 全部用例通过，且**没有** skip
 ```
 
-`make check` 可一次跑完以上三步。
+`make check` 可一次跑完以上两步；`make test-strict` 与 CI 的严格模式一致。
 
-若你的改动需要 JAR 或 java，请确认 `python -m pytest tests/ -v` 仍然
-100% 通过且没有 skip 出现——CI 开启了 strict 模式，出现任何 skip 都会让
-整次运行判失败，这是有意为之：静默跳过等于什么都没验。
+CI 开启了 strict 模式，出现任何 skip 都会让整次运行判失败，这是有意为之：
+静默跳过等于什么都没验。涉及打包配置或冻结路径的改动，请在 macOS 上补跑
+`make build && make smoke`。
 
 ## 硬性约束
 
@@ -26,6 +28,10 @@ python -m pytest tests/ -v            # 全部用例通过，且**没有** skip
       `tests/test_hardening.py` 补对应回归测试。
 - [ ] Python 文件沿用 `from __future__ import annotations`；
       JS 保持 vanilla，无构建步骤。
+- [ ] 用户可见行为、依赖或平台状态有变化时，同步更新文档：
+      `README.md` 与 `README_EN.md`（保持结构一致）、`CHANGELOG.md` 的 `[Unreleased]` 段，
+      必要时更新 `docs/ARCHITECTURE.md` / `docs/PLATFORMS.md` / `SECURITY.md`。
+- [ ] 文档相对链接与锚点可解析：`python -m pytest tests/test_docs_consistency.py -v`。
 
 ## 提交信息
 
@@ -34,17 +40,17 @@ python -m pytest tests/ -v            # 全部用例通过，且**没有** skip
 ```
 fix(renderer): 超时后正确终止子进程
 feat(params): 新增 arc 布局透传
+docs(readme): 统一中英文 README 章节结构
 ci: 补 3.11 测试矩阵
 ```
 
 ## 版本号
 
-版本号目前**分散硬编码在 7 个文件**（`pyproject.toml`、`__init__.py`、
-`CITATION.cff`、`CHANGELOG.md`、`README.md`、`README_EN.md`、
-`FigTreeKit Studio.spec`）。如果你只是修 bug 或加功能，**不需要**改版本号；
-发布时由维护者统一处理。
+版本号**分散硬编码在 8 个文件**（完整清单见
+[CONTRIBUTING.md](../CONTRIBUTING.md#发版流程)）。日常修 bug 或加功能**不需要**改版本号；
+发布时由维护者统一处理，`tests/test_version_consistency.py` 会守卫一致性。
 
 ## 许可证
 
 贡献即表示同意你的代码以 GPL-2.0-or-later 授权。若改动引入或修改了
-第三方组件，请同步更新 `NOTICE`。
+第三方组件，请同步更新 [NOTICE](../NOTICE)。

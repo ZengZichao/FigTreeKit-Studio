@@ -4,9 +4,9 @@ name: Release
 #
 # 本工作流刻意只做两件事：**校验** 与 **建 Release**。
 #
-# 为什么不做「自动改版本号」：版本号目前分散硬编码在 7 个文件
+# 为什么不做「自动改版本号」：版本号目前分散硬编码在 8 个文件
 # （pyproject / __init__.py / CITATION.cff / CHANGELOG / 两个 README / .spec /
-# setup_py2app.py）。自动同步它们正是本仓库最脆弱的一环——漏改任何一个都不会
+# setup_py2app.py；完整清单与顺序见 CONTRIBUTING.md 的「发版流程」）。自动同步它们正是本仓库最脆弱的一环——漏改任何一个都不会
 # 有任何提示。正确做法是把一致性变成**发版时的硬门禁**：
 #   * 下面的 verify 步骤会跑 tests/test_version_consistency.py；
 #   * 并额外比对 tag 与包内 __version__ 是否一致；
